@@ -1,0 +1,103 @@
+'use client';
+
+import { PageHeader } from '@/components/page-header';
+import { PlusCircle, MoreHorizontal } from 'lucide-react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { campaignsData } from '@/lib/data';
+import { cn } from '@/lib/utils';
+
+export default function CampaignsPage() {
+  return (
+    <>
+      <PageHeader
+        title="Campaigns"
+        description="Create and manage your multi-step email sequences."
+        action={{
+          label: 'Create Campaign',
+          onClick: () => console.log('Create Campaign'),
+          icon: <PlusCircle className="mr-2 h-4 w-4" />,
+        }}
+      />
+      <Card>
+        <CardHeader>
+          <CardTitle>Your Campaigns</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Sent</TableHead>
+                <TableHead className="text-right">Open Rate</TableHead>
+                <TableHead className="text-right">Click Rate</TableHead>
+                <TableHead className="text-right">Reply Rate</TableHead>
+                <TableHead>
+                  <span className="sr-only">Actions</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {campaignsData.map((campaign) => (
+                <TableRow key={campaign.id}>
+                  <TableCell className="font-medium">{campaign.name}</TableCell>
+                  <TableCell>
+                    <Badge
+                      variant="outline"
+                      className={cn({
+                        'border-green-600 text-green-600': campaign.status === 'active',
+                        'border-yellow-600 text-yellow-600': campaign.status === 'paused',
+                        'border-gray-500 text-gray-500': campaign.status === 'draft',
+                      })}
+                    >
+                      {campaign.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">{campaign.sent.toLocaleString()}</TableCell>
+                  <TableCell className="text-right">{campaign.opens}</TableCell>
+                  <TableCell className="text-right">{campaign.clicks}</TableCell>
+                  <TableCell className="text-right">{campaign.replies}</TableCell>
+                  <TableCell>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button aria-haspopup="true" size="icon" variant="ghost">
+                          <MoreHorizontal className="h-4 w-4" />
+                          <span className="sr-only">Toggle menu</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuItem>Edit</DropdownMenuItem>
+                        <DropdownMenuItem>Duplicate</DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive focus:text-destructive">
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </>
+  );
+}
