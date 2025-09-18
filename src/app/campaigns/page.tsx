@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { PlusCircle, MoreHorizontal } from 'lucide-react';
 import {
@@ -22,8 +23,27 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { campaignsData } from '@/lib/data';
 import { cn } from '@/lib/utils';
+import type { Campaign } from '@/lib/types';
+import { CreateCampaignForm } from '@/components/create-campaign-form';
 
 export default function CampaignsPage() {
+  const [campaigns, setCampaigns] = useState<Campaign[]>(campaignsData);
+  const [isCreateModalOpen, setCreateModalOpen] = useState(false);
+
+  const handleCreateCampaign = (newCampaignData: Omit<Campaign, 'id' | 'sent' | 'opens' | 'clicks' | 'replies'>) => {
+    const newCampaign: Campaign = {
+      id: `CM${(campaigns.length + 1).toString().padStart(3, '0')}`,
+      ...newCampaignData,
+      status: 'draft',
+      sent: 0,
+      opens: '0%',
+      clicks: '0%',
+      replies: '0%',
+    };
+    setCampaigns(prev => [...prev, newCampaign]);
+  };
+
+
   return (
     <>
       <PageHeader
@@ -31,9 +51,14 @@ export default function CampaignsPage() {
         description="Create and manage your multi-step email sequences."
         action={{
           label: 'Create Campaign',
-          onClick: () => console.log('Create Campaign'),
+          onClick: () => setCreateModalOpen(true),
           icon: <PlusCircle className="mr-2 h-4 w-4" />,
         }}
+      />
+      <CreateCampaignForm 
+        isOpen={isCreateModalOpen}
+        onOpenChange={setCreateModalOpen}
+        onCreateCampaign={handleCreateCampaign}
       />
       <Card>
         <CardHeader>
@@ -55,7 +80,7 @@ export default function CampaignsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {campaignsData.map((campaign) => (
+              {campaigns.map((campaign) => (
                 <TableRow key={campaign.id}>
                   <TableCell className="font-medium">{campaign.name}</TableCell>
                   <TableCell>

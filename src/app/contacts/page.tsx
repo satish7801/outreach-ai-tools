@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { PlusCircle, Upload } from 'lucide-react';
 import {
@@ -14,20 +15,38 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { contactsData } from '@/lib/data';
+import type { Contact } from '@/lib/types';
+import { AddContactForm } from '@/components/add-contact-form';
 
 export default function ContactsPage() {
+  const [contacts, setContacts] = useState<Contact[]>(contactsData);
+  const [isAddContactModalOpen, setAddContactModalOpen] = useState(false);
+
+  const handleAddContact = (newContactData: Omit<Contact, 'id'>) => {
+    const newContact: Contact = {
+      id: `CT${(contacts.length + 1).toString().padStart(3, '0')}`,
+      ...newContactData,
+    };
+    setContacts(prev => [newContact, ...prev]);
+  };
+
   return (
     <>
       <PageHeader
         title="Contacts"
         description="Manage your prospect lists and segments."
       />
+      <AddContactForm
+        isOpen={isAddContactModalOpen}
+        onOpenChange={setAddContactModalOpen}
+        onAddContact={handleAddContact}
+      />
       <Card>
         <CardHeader className='flex-row items-center justify-between'>
           <CardTitle>All Contacts</CardTitle>
           <div className='flex items-center gap-2'>
             <Button variant="outline"><Upload className="mr-2 h-4 w-4" /> Import CSV</Button>
-            <Button><PlusCircle className="mr-2 h-4 w-4" /> Add Contact</Button>
+            <Button onClick={() => setAddContactModalOpen(true)}><PlusCircle className="mr-2 h-4 w-4" /> Add Contact</Button>
           </div>
         </CardHeader>
         <CardContent>
@@ -41,7 +60,7 @@ export default function ContactsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {contactsData.map((contact) => (
+              {contacts.map((contact) => (
                 <TableRow key={contact.id}>
                   <TableCell>
                     <div className="flex items-center gap-3">
