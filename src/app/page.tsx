@@ -5,25 +5,17 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { kpiData, performanceChartData } from '@/lib/data';
+import { kpiData } from '@/lib/data';
 import type { Icon as LucideIcon } from 'lucide-react';
 import {
   Activity,
   BarChart2,
   CheckCircle,
   Users,
-  DollarSign,
   TrendingUp,
   TrendingDown,
 } from 'lucide-react';
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  ChartLegend,
-  ChartLegendContent,
-} from '@/components/ui/chart';
-import { BarChart, CartesianGrid, XAxis, YAxis, Bar } from 'recharts';
+import { PerformanceChart } from '@/components/performance-chart';
 
 const iconMap: { [key: string]: LucideIcon } = {
   opens: BarChart2,
@@ -71,45 +63,6 @@ function KpiCard({
           </span>
           <span className="ml-1">{description}</span>
         </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-const chartConfig = {
-  sent: {
-    label: 'Sent',
-    color: 'hsl(var(--primary))',
-  },
-  opens: {
-    label: 'Opens',
-    color: 'hsl(var(--accent))',
-  },
-};
-
-function PerformanceChart() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Campaign Performance</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <ChartContainer config={chartConfig} className="h-[300px] w-full">
-          <BarChart data={performanceChartData} margin={{ top: 20 }}>
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="month"
-              tickLine={false}
-              tickMargin={10}
-              axisLine={false}
-            />
-            <YAxis />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <ChartLegend content={<ChartLegendContent />} />
-            <Bar dataKey="sent" fill="var(--color-sent)" radius={4} />
-            <Bar dataKey="opens" fill="var(--color-opens)" radius={4} />
-          </BarChart>
-        </ChartContainer>
       </CardContent>
     </Card>
   );
