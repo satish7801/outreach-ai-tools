@@ -25,10 +25,13 @@ import { campaignsData } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import type { Campaign } from '@/lib/types';
 import { CreateCampaignForm } from '@/components/create-campaign-form';
+import { EditCampaignForm } from '@/components/edit-campaign-form';
 
 export default function CampaignsPage() {
   const [campaigns, setCampaigns] = useState<Campaign[]>(campaignsData);
   const [isCreateModalOpen, setCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setEditModalOpen] = useState(false);
+  const [editingCampaign, setEditingCampaign] = useState<Campaign | null>(null);
 
   const handleCreateCampaign = (newCampaignData: Omit<Campaign, 'id' | 'sent' | 'opens' | 'clicks' | 'replies'>) => {
     const newCampaign: Campaign = {
@@ -42,7 +45,17 @@ export default function CampaignsPage() {
     };
     setCampaigns(prev => [...prev, newCampaign]);
   };
-
+  
+  const handleEditCampaign = (updatedCampaign: Campaign) => {
+    setCampaigns(prev => prev.map(c => c.id === updatedCampaign.id ? updatedCampaign : c));
+    setEditModalOpen(false);
+    setEditingCampaign(null);
+  };
+  
+  const openEditModal = (campaign: Campaign) => {
+    setEditingCampaign(campaign);
+    setEditModalOpen(true);
+  }
 
   return (
     <>
@@ -60,6 +73,14 @@ export default function CampaignsPage() {
         onOpenChange={setCreateModalOpen}
         onCreateCampaign={handleCreateCampaign}
       />
+      {editingCampaign && (
+        <EditCampaignForm
+          isOpen={isEditModalOpen}
+          onOpenChange={setEditModalOpen}
+          campaign={editingCampaign}
+          onSave={handleEditCampaign}
+        />
+      )}
       <Card>
         <CardHeader>
           <CardTitle>Your Campaigns</CardTitle>
@@ -109,7 +130,7 @@ export default function CampaignsPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openEditModal(campaign)}>Edit</DropdownMenuItem>
                         <DropdownMenuItem>Duplicate</DropdownMenuItem>
                         <DropdownMenuItem className="text-destructive focus:text-destructive">
                           Delete
