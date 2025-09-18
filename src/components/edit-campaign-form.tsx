@@ -29,12 +29,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from './ui/select';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
+import { contactsData } from '@/lib/data';
+import { Textarea } from './ui/textarea';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
+import { DateTimePicker } from './date-time-picker';
 
 const formSchema = z.object({
   name: z.string().min(5, { message: 'Campaign name must be at least 5 characters.' }),
-  sequenceCount: z.coerce.number().min(1, { message: 'Sequence must have at least 1 step.' }),
   status: z.enum(['active', 'paused', 'draft']),
+  prospectList: z.string().min(1, { message: 'Please select a prospect list.'}),
+  emails: z.array(z.object({
+    subject: z.string().min(3, { message: 'Subject is required.'}),
+    body: z.string().min(10, { message: 'Email body is required.'})
+  })),
+  scheduleDate: z.date().optional(),
 });
 
 interface EditCampaignFormProps {
@@ -45,12 +54,22 @@ interface EditCampaignFormProps {
 }
 
 export function EditCampaignForm({ isOpen, onOpenChange, campaign, onSave }: EditCampaignFormProps) {
+    const prospectLists = useMemo(() => {
+    const lists = new Set<string>();
+    contactsData.forEach(contact => {
+      contact.lists.forEach(list => lists.add(list));
+    });
+    return Array.from(lists);
+  }, []);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: campaign.name,
-      sequenceCount: campaign.sequenceCount,
       status: campaign.status,
+      prospectList: campaign.prospectList,
+      emails: Array.from({ length: campaign.sequenceCount }, (_, i) => campaign.emails?.[i] || ({ subject: '', body: '' })),
+      scheduleDate: campaign.scheduleDate ? new Date(campaign.scheduleDate) : undefined,
     },
   });
 
@@ -58,8 +77,10 @@ export function EditCampaignForm({ isOpen, onOpenChange, campaign, onSave }: Edi
     if (campaign) {
       form.reset({
         name: campaign.name,
-        sequenceCount: campaign.sequenceCount,
         status: campaign.status,
+        prospectList: campaign.prospectList,
+        emails: Array.from({ length: campaign.sequenceCount }, (_, i) => campaign.emails?.[i] || ({ subject: `Follow-up ${i+1}`, body: 'Hi {{firstName}}, ...' })),
+        scheduleDate: campaign.scheduleDate ? new Date(campaign.scheduleDate) : undefined,
       });
     }
   }, [campaign, form]);
@@ -68,80 +89,135 @@ export function EditCampaignForm({ isOpen, onOpenChange, campaign, onSave }: Edi
     onSave({
       ...campaign,
       ...values,
+      scheduleDate: values.scheduleDate?.toISOString(),
     });
     onOpenChange(false);
   }
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-4xl">
         <DialogHeader>
-          <DialogTitle>Edit Campaign</DialogTitle>
+          <DialogTitle>Edit Campaign: {campaign.name}</DialogTitle>
           <DialogDescription>
-            Update the details for your campaign.
+            Manage your campaign details, email sequence, and schedule.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Campaign Name</FormLabel>
+                    <FormControl>
+                        <Input placeholder="e.g., Q4 Enterprise Leads" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                 <FormField
+                control={form.control}
+                name="prospectList"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Prospect List</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select a prospect list" />
+                        </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                        {prospectLists.map(list => (
+                            <SelectItem key={list} value={list}>{list}</SelectItem>
+                        ))}
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                 <FormField
+                control={form.control}
+                name="status"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Status</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select a status" />
+                        </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                        <SelectItem value="draft">Draft</SelectItem>
+                        <SelectItem value="active">Active</SelectItem>
+                        <SelectItem value="paused">Paused</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            </div>
+
+            <div>
+                <h3 className="text-lg font-medium mb-2">Email Sequence ({campaign.sequenceCount} Steps)</h3>
+                <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
+                  {Array.from({ length: campaign.sequenceCount }, (_, i) => (
+                    <AccordionItem value={`item-${i}`} key={i}>
+                      <AccordionTrigger>Step {i + 1}: Email</AccordionTrigger>
+                      <AccordionContent className="space-y-4">
+                        <FormField
+                            control={form.control}
+                            name={`emails.${i}.subject`}
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Subject</FormLabel>
+                                <FormControl>
+                                    <Input placeholder={`Subject for email ${i+1}`} {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name={`emails.${i}.body`}
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Body</FormLabel>
+                                <FormControl>
+                                    <Textarea placeholder="Hi {{firstName}}, just following up..." {...field} rows={6}/>
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+            </div>
+            
             <FormField
               control={form.control}
-              name="name"
+              name="scheduleDate"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Campaign Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Q4 Enterprise Leads" {...field} />
-                  </FormControl>
+                <FormItem className="flex flex-col">
+                  <FormLabel>Schedule Date</FormLabel>
+                  <DateTimePicker date={field.value} setDate={field.onChange} />
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="sequenceCount"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Number of Steps</FormLabel>
-                   <Select onValueChange={(value) => field.onChange(parseInt(value))} defaultValue={String(field.value)}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select number of email steps" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {[...Array(10).keys()].map(i => (
-                        <SelectItem key={i + 1} value={String(i + 1)}>{i + 1} steps</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-             <FormField
-              control={form.control}
-              name="status"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Status</FormLabel>
-                   <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a status" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="draft">Draft</SelectItem>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="paused">Paused</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+
             <DialogFooter>
-               <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+               <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>Cancel</Button>
               <Button type="submit">Save Changes</Button>
             </DialogFooter>
           </form>

@@ -22,7 +22,6 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import type { Campaign } from '@/lib/types';
-import { Textarea } from './ui/textarea';
 import {
   Select,
   SelectContent,
@@ -55,6 +54,8 @@ export function CreateCampaignForm({ isOpen, onOpenChange, onCreateCampaign }: C
     onCreateCampaign({
       ...values,
       status: 'draft',
+      prospectList: '',
+      emails: [],
     });
     form.reset();
     onOpenChange(false);

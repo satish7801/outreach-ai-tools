@@ -7,6 +7,12 @@ export type Campaign = {
   opens: string;
   clicks: string;
   replies: string;
+  prospectList: string;
+  emails: {
+    subject: string;
+    body: string;
+  }[];
+  scheduleDate?: string;
 };
 
 export type Contact = {

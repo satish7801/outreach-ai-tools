@@ -41,11 +41,11 @@ export const performanceChartData = [
 ];
 
 export const campaignsData: Campaign[] = [
-  { id: 'CM001', name: 'Q3 SaaS Outreach', sequenceCount: 5, status: 'active', sent: 1250, opens: '52.1%', clicks: '15.3%', replies: '9.8%' },
-  { id: 'CM002', name: 'New Feature Launch', sequenceCount: 3, status: 'active', sent: 850, opens: '61.3%', clicks: '22.1%', replies: '12.5%' },
-  { id: 'CM003', name: 'Lead Nurturing - Inbound', sequenceCount: 7, status: 'paused', sent: 2500, opens: '33.8%', clicks: '8.2%', replies: '4.1%' },
-  { id: 'CM004', name: 'Re-engagement Campaign', sequenceCount: 4, status: 'draft', sent: 0, opens: '0%', clicks: '0%', replies: '0%' },
-  { id: 'CM005', name: 'Agency Partner Program', sequenceCount: 6, status: 'active', sent: 500, opens: '48.9%', clicks: '11.5%', replies: '7.2%' },
+  { id: 'CM001', name: 'Q3 SaaS Outreach', sequenceCount: 5, status: 'active', sent: 1250, opens: '52.1%', clicks: '15.3%', replies: '9.8%', prospectList: 'Q3 SaaS', emails: [], scheduleDate: new Date().toISOString() },
+  { id: 'CM002', name: 'New Feature Launch', sequenceCount: 3, status: 'active', sent: 850, opens: '61.3%', clicks: '22.1%', replies: '12.5%', prospectList: 'Engaged', emails: [], scheduleDate: new Date().toISOString() },
+  { id: 'CM003', name: 'Lead Nurturing - Inbound', sequenceCount: 7, status: 'paused', sent: 2500, opens: '33.8%', clicks: '8.2%', replies: '4.1%', prospectList: 'Prospects', emails: [] },
+  { id: 'CM004', name: 'Re-engagement Campaign', sequenceCount: 4, status: 'draft', sent: 0, opens: '0%', clicks: '0%', replies: '0%', prospectList: '', emails: [] },
+  { id: 'CM005', name: 'Agency Partner Program', sequenceCount: 6, status: 'active', sent: 500, opens: '48.9%', clicks: '11.5%', replies: '7.2%', prospectList: 'Partners', emails: [] },
 ];
 
 export const contactsData: Contact[] = [
