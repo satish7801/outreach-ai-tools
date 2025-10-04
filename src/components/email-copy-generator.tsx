@@ -131,7 +131,7 @@ export function EmailCopyGenerator() {
             {!isPending && result && (
                  <div className="space-y-4">
                     <div>
-                        <FormLabel>Subject Line</FormLabel>
+                        <Label>Subject Line</Label>
                         <div className="relative">
                             <Input readOnly value={result.subjectLine} className="pr-10" />
                             <Button variant="ghost" size="icon" className="absolute top-1/2 right-1 -translate-y-1/2 h-8 w-8" onClick={() => copyToClipboard(result.subjectLine, 'Subject line')}>
@@ -140,7 +140,7 @@ export function EmailCopyGenerator() {
                         </div>
                     </div>
                      <div>
-                        <FormLabel>Email Body</FormLabel>
+                        <Label>Email Body</Label>
                         <div className="relative">
                            <Textarea readOnly value={result.emailBody} rows={10} className="pr-10"/>
                              <Button variant="ghost" size="icon" className="absolute top-2 right-1 h-8 w-8" onClick={() => copyToClipboard(result.emailBody, 'Email body')}>
